@@ -41,7 +41,8 @@ def later(days):
 
 def entry(path, data, **custom):
     identity, version = path.split("/")[0].rsplit("-v", 1)
-    fields = dict(id=identity, version=version, api=1, label="Marker", inventory="0" * 64)
+    fields = dict(id=identity, version=version, api=1, label="Marker", icon="star", description="Marks a place.",
+                  inventory="0" * 64)
     fields.update(custom)
     target = TargetFile.from_data(path, data, ["sha256"])
     target.unrecognized_fields["custom"] = fields
@@ -212,10 +213,11 @@ class Publish(Base):
             targets.targets[self.PATH] = entry(self.PATH, b"other")
         self.repo.stage(self.staged, edit=rehash)
         self.refused("length or hash")
-        def relabel(targets):
-            targets.targets[self.PATH] = entry(self.PATH, ARCHIVE, label="Other")
-        self.repo.stage(self.staged, edit=relabel)
-        self.refused("beyond its withdrawal")
+        for field, value in dict(label="Other", icon="heart", description="Marks another place.").items():
+            def change(targets):
+                targets.targets[self.PATH] = entry(self.PATH, ARCHIVE, **{field: value})
+            self.repo.stage(self.staged, edit=change)
+            self.refused("beyond its withdrawal")
 
     def test_online_keys(self):
         self.release()
