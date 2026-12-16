@@ -41,7 +41,7 @@ The online keys cannot add or change a package; only the targets key can.
 From a checkout of the shell, with a clean checkout of this repository on `main`:
 
 ```sh
-pip install -r scripts/requirements.txt   # and securesystemslib[pkcs11] for the hardware key
+pip install -r scripts/requirements.txt   # and securesystemslib[hsm] for the hardware key, with PYKCS11LIB set
 export GITHUB_TOKEN=...                    # contents and actions: write, on this repository
 tools/widget-release.py add org.example.marker-1.0.0-any.tar.gz --index ~/dev/m3Shell-extensions --key hsm:
 ```
