@@ -11,6 +11,7 @@ import sys
 import tempfile
 import unittest
 
+from cryptography.hazmat.primitives.asymmetric import ec
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from cryptography.hazmat.primitives.serialization import Encoding, NoEncryption, PrivateFormat
 from securesystemslib.signer import CryptoSigner, SSlibKey
@@ -25,8 +26,10 @@ ARCHIVE = b"\x1f\x8b widget archive bytes"
 
 
 class Key:
-    def __init__(self):
-        self.private = Ed25519PrivateKey.generate()
+    """Ed25519, or ECDSA P-256 as the targets key on the hardware key is."""
+
+    def __init__(self, p256=False):
+        self.private = ec.generate_private_key(ec.SECP256R1()) if p256 else Ed25519PrivateKey.generate()
         self.public = SSlibKey.from_crypto(self.private.public_key())
         self.signer = CryptoSigner(self.private, self.public)
         self.pem = self.private.private_bytes(Encoding.PEM, PrivateFormat.PKCS8, NoEncryption()).decode()
@@ -50,7 +53,7 @@ class Repository:
         self.folder = Path(folder)
         self.folder.mkdir(parents=True, exist_ok=True)
         self.roots = [Key(), Key(), Key()]
-        self.keys = dict(targets=Key(), snapshot=Key(), timestamp=Key())
+        self.keys = dict(targets=Key(p256=True), snapshot=Key(), timestamp=Key())
         root = Root(expires=later(root_expires), consistent_snapshot=True)
         for key in self.roots:
             root.add_key(key.public, "root")
