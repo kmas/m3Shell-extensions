@@ -13,6 +13,7 @@ The signed index of first-party widget packages for m3shell. The shell's install
 | `metadata/timestamp.json` | The only unversioned file. It names the current snapshot. |
 | `metadata/N.snapshot.json`, `metadata/N.targets.json` | Every version is kept. A timestamp cached by Pages for a few minutes still resolves. |
 | Release `<id>-v<version>` | One immutable asset, `<id>-<version>-any.tar.gz`. Its signed target path is `<id>-v<version>/<id>-<version>-any.tar.gz`. |
+| `packages/<folder>/` | First-party package sources, each checked and packed with `m3-widgets-store`. |
 | `scripts/index.py` | Publishing and re-signing, run by the workflows. |
 | `.github/workflows/` | `publish`, `resign`, `pages` and `test`. |
 

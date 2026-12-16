@@ -1,0 +1,37 @@
+{
+  "format": 1,
+  "api": 1,
+  "id": "io.github.kmas.sessionActions",
+  "version": "1.0.0",
+  "entry": "SessionActions.qml",
+  "label": "Session",
+  "category": "controls",
+  "icon": "power_settings_new",
+  "expandable": false,
+  "requires": [],
+  "definitions": [
+    {
+      "id": "widget.io.github.kmas.sessionActions.click",
+      "key": "click",
+      "type": "enum",
+      "label": "On click",
+      "commit": "immediate",
+      "choices": [
+        { "value": "lock", "label": "Lock" },
+        { "value": "suspend", "label": "Suspend" }
+      ]
+    }
+  ],
+  "defaults": { "click": "lock" },
+  "view": [
+    {
+      "kind": "group",
+      "id": "group.behavior",
+      "label": "Behavior",
+      "style": "segmented",
+      "children": [
+        { "kind": "field", "id": "field.click", "ref": "widget.io.github.kmas.sessionActions.click" }
+      ]
+    }
+  ]
+}
