@@ -1,0 +1,51 @@
+name: Publish
+on:
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: The publish/ branch holding staged/targets.json
+        required: true
+concurrency:
+  group: index
+  cancel-in-progress: false
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Install python-tuf
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --require-virtualenv -r scripts/requirements.txt
+      - name: Check, publish the releases and sign
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SNAPSHOT_KEY: ${{ secrets.SNAPSHOT_KEY }}
+          TIMESTAMP_KEY: ${{ secrets.TIMESTAMP_KEY }}
+          BRANCH: ${{ inputs.branch }}
+        run: |
+          [[ "$GITHUB_REF" == refs/heads/main && "$BRANCH" =~ ^publish/[A-Za-z0-9._+-]+$ ]]
+          git show "origin/$BRANCH:staged/targets.json" > "$RUNNER_TEMP/targets.json"
+          "$RUNNER_TEMP/venv/bin/python" scripts/index.py publish --staged "$RUNNER_TEMP/targets.json"
+      - name: Commit the metadata to main
+        env:
+          BRANCH: ${{ inputs.branch }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add metadata
+          git commit -m "Publish $BRANCH"
+          git push origin main
+          git push origin --delete "$BRANCH"
+  pages:
+    needs: publish
+    uses: ./.github/workflows/pages.yml
+    permissions:
+      contents: read
+      pages: write
+      id-token: write

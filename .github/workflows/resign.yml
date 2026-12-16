@@ -1,0 +1,50 @@
+name: Re-sign
+on:
+  schedule:
+    - cron: "17 4 * * *"
+  workflow_dispatch:
+concurrency:
+  group: index
+  cancel-in-progress: false
+permissions:
+  contents: write
+jobs:
+  resign:
+    runs-on: ubuntu-24.04
+    outputs:
+      ready: ${{ steps.ready.outputs.ready }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - id: ready
+        run: |
+          if [ -f metadata/timestamp.json ]; then echo ready=true >> "$GITHUB_OUTPUT"
+          else echo "::notice::No metadata is published yet"; fi
+      - name: Install python-tuf
+        if: steps.ready.outputs.ready == 'true'
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --require-virtualenv -r scripts/requirements.txt
+      - name: Sign a new snapshot and timestamp
+        if: steps.ready.outputs.ready == 'true'
+        env:
+          SNAPSHOT_KEY: ${{ secrets.SNAPSHOT_KEY }}
+          TIMESTAMP_KEY: ${{ secrets.TIMESTAMP_KEY }}
+        run: '"$RUNNER_TEMP/venv/bin/python" scripts/index.py resign'
+      - name: Commit the metadata to main
+        if: steps.ready.outputs.ready == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add metadata
+          git commit -m "Re-sign snapshot and timestamp"
+          git push origin main
+  pages:
+    needs: resign
+    if: needs.resign.outputs.ready == 'true'
+    uses: ./.github/workflows/pages.yml
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
