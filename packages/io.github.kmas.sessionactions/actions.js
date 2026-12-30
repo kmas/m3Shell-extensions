@@ -10,6 +10,12 @@ var actions = [
     { id: "poweroff", icon: "power_settings_new", command: ["systemctl", "poweroff"], ask: true }
 ];
 
+// The action a saved click names; Lock for one there isn't.
+function saved(id) {
+    return find(id) ?? actions[0];
+}
+
+// The action of a menu row, or undefined.
 function find(id) {
-    return actions.find(action => action.id === id) ?? actions[0];
+    return actions.find(action => action.id === id);
 }

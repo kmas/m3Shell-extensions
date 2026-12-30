@@ -1,14 +1,15 @@
 {
   "format": 1,
-  "api": 1,
+  "api": 2,
   "id": "io.github.kmas.sessionActions",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "entry": "SessionActions.qml",
   "label": "Session",
   "description": "Lock, log out, suspend, restart or shut down, asking first where it matters.",
   "category": "controls",
   "icon": "power_settings_new",
   "expandable": false,
+  "groupable": true,
   "requires": [],
   "definitions": [
     {

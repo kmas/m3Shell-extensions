@@ -22,13 +22,13 @@ ActionWidget {
         reboot: qsTr("Restart?"),
         poweroff: qsTr("Shut down?")
     })
-    readonly property var click: Actions.find(root.widgetData.click)
+    readonly property var click: Actions.saved(root.widgetData.click)
     // The action waiting on the person's answer.
     property var asked: null
 
     name: root.labels[root.click.id]
-    glyph: root.click.icon
-    entries: Actions.actions.map(action => ({ text: root.labels[action.id], icon: action.icon }))
+    icon: root.click.icon
+    entries: Actions.actions.map(action => ({ id: action.id, text: root.labels[action.id], icon: action.icon }))
 
     function run(action: var): void {
         if (!action.ask) {
@@ -41,7 +41,11 @@ ActionWidget {
     }
 
     onActivated: root.run(root.click)
-    onPicked: index => root.run(Actions.actions[index])
+    onPicked: id => {
+        const action = Actions.find(id);
+        if (action)
+            root.run(action);
+    }
     onConfirmed: {
         if (root.asked)
             Quickshell.execDetached(root.asked.command);
